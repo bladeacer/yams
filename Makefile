@@ -11,7 +11,7 @@ ARCH         := $(shell uname -m)
 OS           := $(shell uname -s)
 PREFIX       ?= /usr/local
 # Base Flags
-COMMON_FLAGS := -DNDEBUG -O3 -fno-plt
+COMMON_FLAGS := -O3 -fno-plt
 
 ifeq ($(ARCH), x86_64)
     OPTIM_FLAGS := -march=native -mtune=native
@@ -44,9 +44,7 @@ build: ## Compile yams using Ninja
 	@if [ ! -d "build" ]; then meson setup build; fi
 	@ninja -C build
 
-run: ## Run compiled binary (Clean & Debug)
-	$(MAKE) clean
-	$(MAKE) build
+run: build ## Run compiled binary (Debug)
 	./build/yams
 
 clean: ## Remove build directory
@@ -55,7 +53,7 @@ clean: ## Remove build directory
 test: ## Build and run unit tests (via ninja test, cmocka native output)
 	@echo "$(CYAN)Configuring debug build with tests...$(RESET)"
 	@if [ -d "build" ]; then \
-		meson setup build --reconfigure --buildtype=debug -Dlogging=true -Dtests=true 2>/dev/null; \
+		meson setup build --reconfigure --buildtype=debug -Dlogging=true -Dtests=true; \
 	else \
 		meson setup build --buildtype=debug -Dlogging=true -Dtests=true; \
 	fi
@@ -73,7 +71,12 @@ ps: build ## Monitor CPU/MEM for 5 seconds using pseudo-tty sandbox
 	@# Use script to provide a TTY, timeout to auto-kill, and & to background it
 	@script -qfc "timeout 5 ./build/yams" /dev/null >/dev/null 2>&1 & \
 	sleep 0.7; \
-	YAMS_PID=$$(pgrep -n yams); \
+	YAMS_PID=$$(pgrep -n -f '^./build/yams$$'); \
+	if [ -z "$$YAMS_PID" ]; then \
+		YAMS_PID=$$(pgrep -x yams | while read p; do \
+			[ "$$(readlink -f /proc/$$p/exe 2>/dev/null)" = "$$(readlink -f ./build/yams)" ] && echo $$p; \
+		done | tail -n1); \
+	fi; \
 	if [ -z "$$YAMS_PID" ]; then echo "Failed to capture PID"; exit 1; fi; \
 	printf "$(GREEN)%6s %6s %8s$(RESET)\n" "%CPU" "%MEM" "RSS"; \
 	for i in {1..5}; do \
@@ -112,29 +115,55 @@ release-dynamic: clean ## Build a stripped dynamically-linked release binary
 
 install: ## Build static release binary and install to system
 	@echo "$(CYAN)Configuring static release build...$(RESET)"
-	@rm -rf build
-	@meson setup build \
+	@if [ -d "build" ] && [ ! -f "build/meson-info/meson-info.json" ]; then \
+		echo "Removing stale, non-meson build directory"; \
+		rm -rf build; \
+	fi
+	@if [ -d "build" ]; then \
+		meson configure build --buildtype=release \
+		--optimization=3 \
+		-Db_lto=true \
+		-Dstrip=true \
+		-Dtests=false \
+		-Dlogging=false \
+		-Dc_args="$(FULL_CFLAGS) -static"; \
+	else \
+		meson setup build \
 		--buildtype=release \
 		--optimization=3 \
 		-Db_lto=true \
 		-Dstrip=true \
 		-Dtests=false \
 		-Dlogging=false \
-		-Dc_args="$(FULL_CFLAGS) -static"
+		-Dc_args="$(FULL_CFLAGS) -static"; \
+	fi
 	@ninja -C build
 	@echo "$(GREEN)Installing to system...$(RESET)"
 	@sudo ninja -C build install
 install-dynamic: ## Build dynamically-linked release binary and install to system
 	@echo "$(CYAN)Configuring dynamic release build...$(RESET)"
-	@rm -rf build
-	@meson setup build \
+	@if [ -d "build" ] && [ ! -f "build/meson-info/meson-info.json" ]; then \
+		echo "Removing stale, non-meson build directory"; \
+		rm -rf build; \
+	fi
+	@if [ -d "build" ]; then \
+		meson configure build --buildtype=release \
+		--optimization=3 \
+		-Db_lto=true \
+		-Dstrip=true \
+		-Dtests=false \
+		-Dlogging=false \
+		-Dc_args="$(FULL_CFLAGS)"; \
+	else \
+		meson setup build \
 		--buildtype=release \
 		--optimization=3 \
 		-Db_lto=true \
 		-Dstrip=true \
 		-Dtests=false \
 		-Dlogging=false \
-		-Dc_args="$(FULL_CFLAGS)"
+		-Dc_args="$(FULL_CFLAGS)"; \
+	fi
 	@ninja -C build
 	@echo "$(GREEN)Installing to system...$(RESET)"
 	@sudo ninja -C build install

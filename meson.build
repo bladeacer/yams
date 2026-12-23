@@ -8,6 +8,14 @@ project('yams', 'c',
   ]
 )
 
+conf = configuration_data()
+conf.set('YAMS_VERSION', meson.project_version())
+version_h = configure_file(
+  input : 'include/version.h.in',
+  output : 'version.h',
+  configuration : conf,
+)
+
 ncursesw = dependency('ncursesw')
 
 panelw = dependency('panelw', required : false)
@@ -26,8 +34,12 @@ libavutil = dependency('libavutil', required : true)
 
 chafa = dependency('chafa', required : true, version : '>=1.16')
 
-if not get_option('logging')
+if get_option('asserts').disabled()
   add_project_arguments('-DNDEBUG', language: 'c')
+endif
+
+if not get_option('logging')
+  add_project_arguments('-DYAMS_NO_LOGGING', language: 'c')
 endif
 
 sources = [
@@ -53,8 +65,7 @@ sources = [
 extra_deps = []
 sources += ['src/player_backend/player_backend_mpris.c']
 
-inc = include_directories('include', 'lib')
-
+inc = include_directories('include', 'lib', '.')
 executable('yams',
   sources,
   dependencies : [ncursesw, panelw, m_dep, libavformat, libavcodec, libswscale, libavutil, chafa],

@@ -11,7 +11,8 @@ PANEL  *main_panel = NULL;
 WINDOW *lyr_sub = NULL;
 WINDOW *meta_sub = NULL;
 
-void recreate_layout() {
+bool recreate_layout(void) {
+    bool layout_changed = false;
     int max_y, max_x;
     getmaxyx(stdscr, max_y, max_x);
 
@@ -20,6 +21,8 @@ void recreate_layout() {
     if (lyr_sub)    { delwin(lyr_sub);    lyr_sub = NULL; }
     if (meta_sub)   { delwin(meta_sub);   meta_sub = NULL; }
     if (main_win)   { delwin(main_win);   main_win = NULL; }
+
+    layout_changed = true;
 
     // Physical screen management
     resizeterm(max_y, max_x);
@@ -66,7 +69,6 @@ void recreate_layout() {
         }
     }
 
-    reset_art();
-    expire_art_debounce();
     resize_pending = false;
+    return layout_changed;
 }

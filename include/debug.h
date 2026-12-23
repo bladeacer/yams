@@ -2,12 +2,35 @@
 #define DEBUG_H
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 
 extern FILE *log_file;
 
-#ifndef NDEBUG
-    #define init_debug() do { log_file = fopen("yams.log", "a"); } while(0)
+/* Log target lives under ${XDG_STATE_HOME:-~/.local/state}/yams/ so running
+ * from any CWD keeps one log file. */
+#define YAMS_LOG_PATH_INIT                                                     \
+    do {                                                                       \
+        const char *state_home = getenv("XDG_STATE_HOME");                     \
+        char dir[400];                                                         \
+        if (state_home && state_home[0])                                       \
+            snprintf(dir, sizeof(dir), "%s/yams", state_home);                 \
+        else {                                                                 \
+            const char *home = getenv("HOME");                                 \
+            if (!home || !home[0])                                             \
+                break;                                                         \
+            snprintf(dir, sizeof(dir), "%s/.local/state/yams", home);          \
+        }                                                                      \
+        mkdir(dir, 0755);                                                      \
+        char path[512];                                                        \
+        snprintf(path, sizeof(path), "%s/yams.log", dir);                      \
+        log_file = fopen(path, "a");                                           \
+    } while (0)
+
+#if !defined(NDEBUG) && !defined(YAMS_NO_LOGGING)
+    #define init_debug() YAMS_LOG_PATH_INIT
     #define close_debug() do { if(log_file) fclose(log_file); } while(0)
     #define DBG(...) \
         do { \

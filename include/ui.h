@@ -14,10 +14,6 @@ extern volatile sig_atomic_t exit_requested;
 void init_ui();
 void cleanup_ui(void);
 
-// These are implemented in art_manager.c
-void reset_art();
-long get_last_metadata_change_time();
-
 // These remain in ui.c
 void draw_dashboard();
 

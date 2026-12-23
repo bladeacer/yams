@@ -1,8 +1,8 @@
-#include <stdbool.h>
-#include <stddef.h>
-
 #ifndef METADATA_H
 #define METADATA_H
+
+#include <stdbool.h>
+#include <stddef.h>
 
 #define MAX_LYRIC_LINES 1024
 

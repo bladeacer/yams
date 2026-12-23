@@ -25,4 +25,4 @@ typedef struct {
 
 PlayerBackend *player_backend_init(void);
 
-#endif
+#endif /* PLAYER_BACKEND_H */

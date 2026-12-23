@@ -2,3 +2,5 @@ option('logging', type: 'boolean', value: true,
        description: 'Enable debug logging')
 option('tests', type: 'boolean', value: true,
        description: 'Build unit tests')
+option('asserts', type: 'feature', value: 'auto',
+       description: 'Enable assertions (independent of logging); auto follows the buildtype')

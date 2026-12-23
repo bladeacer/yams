@@ -16,6 +16,14 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
+        # Read the project version from meson.build instead of hardcoding it.
+        mesonVersionLine = pkgs.lists.findFirst
+          (l: pkgs.lib.hasInfix "version :" l)
+          ""
+          (pkgs.lib.splitLines (builtins.readFile ./meson.build));
+        mesonVersion = builtins.head (
+          pkgs.lib.match ".*version : '([^']+)'.*" mesonVersionLine
+        );
         optimFlags =
           if pkgs.stdenv.isx86_64 then
             ",-march=native,-mtune=native"
@@ -28,7 +36,7 @@
       {
         packages.default = pkgs.stdenv.mkDerivation {
           pname = "yams";
-          version = "1.0.0";
+          version = mesonVersion;
           src = ./.;
 
           nativeBuildInputs = with pkgs; [

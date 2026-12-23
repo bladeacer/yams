@@ -26,6 +26,17 @@
 #define BUFFER_SIZE 131072
 #define CHUNK_SIZE 16384
 #define ART_MARKER_CARRY 32
+
+/* Keypad values ncurses emits for keys without a KEY_* constant, or a
+ * KEY_* value that the key switch also swallows. */
+#define KEY_ESC 27
+#define KEY_DEL 127
+/* KEY_RESIZE's numeric value (410); some terminals emit it without keypad
+ * translation, so it is matched explicitly alongside KEY_RESIZE. */
+#define KEY_RESIZE_CODE 410
+/* Arrow-key sequences without keypad translation on some terminals. */
+#define KEY_UP_CODE 259
+#define KEY_DOWN_CODE 258
 static char poll_buffer[BUFFER_SIZE];
 static size_t buf_idx = 0;
 static bool art_skip = false;
@@ -318,12 +329,12 @@ void show_seek_input() {
     wmove(swin, field_y, field_x + idx);
     int ch = wgetch(swin);
 
-    if (ch == KEY_RESIZE || ch == 410) {
+    if (ch == KEY_RESIZE || ch == KEY_RESIZE_CODE) {
       resize_pending = true;
       continue;
     }
 
-    if (ch == 27) {
+    if (ch == KEY_ESC) {
       idx = 0;
       break;
     }
@@ -332,7 +343,7 @@ void show_seek_input() {
       break;
     }
 
-    if (ch == KEY_BACKSPACE || ch == 127 || ch == '\b') {
+    if (ch == KEY_BACKSPACE || ch == KEY_DEL || ch == '\b') {
       if (idx > 0) {
         idx--;
         input[idx] = '\0';
@@ -477,15 +488,15 @@ static void handle_keypress(int ch, long now) {
     show_seek_input();
     break;
 
-  case 27:
+  case KEY_ESC:
   case KEY_MOUSE:
   case KEY_PPAGE:
   case KEY_NPAGE:
   case KEY_SR:
   case KEY_SF:
-  case 259:
-  case 258:
-  case 410:
+  case KEY_UP_CODE:
+  case KEY_DOWN_CODE:
+  case KEY_RESIZE_CODE:
     break;
 
   case '?':
@@ -629,7 +640,7 @@ void show_help_overlay(long now) {
       int ch = wgetch(help_win);
       if (ch == ERR)
         continue;
-      if (ch == KEY_RESIZE || ch == 410) {
+      if (ch == KEY_RESIZE || ch == KEY_RESIZE_CODE) {
         resize_pending = true;
         continue;
       }

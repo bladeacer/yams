@@ -81,6 +81,8 @@ static void check_layout_change(int max_x, int max_y) {
         clearok(curscr, TRUE);
         resize_pending = true;
         dashboard.was_active = false;
+        reset_art();
+        expire_art_debounce();
     }
 }
 

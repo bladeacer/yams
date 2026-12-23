@@ -1,5 +1,6 @@
 yaas
 build/
+builddir/
 build-*/
 yams.log
 perf_results.log
