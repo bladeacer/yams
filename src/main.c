@@ -7,6 +7,7 @@
 #include "stream.h"
 #include "ui.h"
 #include "utils.h"
+#include "version.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <libavutil/log.h>
@@ -747,7 +748,23 @@ static void maintain_subprocesses(long now) {
   }
 }
 
-int main() {
+int main(int argc, char *argv[]) {
+  for (int i = 1; i < argc; i++) {
+    if (strcmp(argv[i], "--version") == 0) {
+      printf("yams v%s\n", YAMS_VERSION);
+      return 0;
+    }
+    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+      printf("yams v%s - yet another media screensaver\n\n", YAMS_VERSION);
+      printf("Usage: yams [OPTION]\n\n");
+      printf("  -h, --help       Show this help and exit\n");
+      printf("      --version    Show version information and exit\n");
+      return 0;
+    }
+    fprintf(stderr, "yams: unknown option: %s\n", argv[i]);
+    fprintf(stderr, "Try 'yams --help' for more information.\n");
+    return 1;
+  }
   av_log_set_level(AV_LOG_QUIET);
   setlocale(LC_ALL, "");
   if (getenv("YAMS_EXIT_IMMEDIATELY")) {

@@ -11,74 +11,6 @@ P0 bugs and most P1 code-health work from `plan.md` are done. The items below
 carry the remaining unchecked work forward. `plan.md` stays as the audit
 record until this plan closes; then it is deleted.
 
-## v1.1.0
-
-### fix(build): Layering and header hygiene
-
-Files:
-- edit `include/ui.h`
-- edit `include/art_manager.h`
-- edit `include/metadata.h`
-- edit `include/player_backend/player_backend.h`
-- edit `src/layout.c`
-
-Check: make test
-
-- [x] Move the `reset_art` and `get_last_metadata_change_time` declarations
-  from `include/ui.h` into `include/art_manager.h`, and include
-  `art_manager.h` where they are used.
-- [x] Return a "layout changed" bool from `src/layout.c` window creation and
-  let callers trigger `reset_art()` and `expire_art_debounce()`, instead of
-  the low-level layer calling into the art manager.
-- [x] Move the `stdbool` include in `include/metadata.h` inside the include
-  guard.
-- [x] Replace `#pragma once` in `include/player_backend/player_backend.h`
-  with include guards, so every header uses guards.
-- [x] Name or drop the magic key codes mixed with `KEY_*` enums in
-  `handle_keypress` (`src/main.c`), including the 410 `KEY_RESIZE` value that
-  resize handling swallows.
-
-### fix(build): Repo hygiene
-
-Files:
-- edit `.gitignore`
-- edit `include/debug.h`
-- edit `README.md`
-- edit `src/render_utils.c`
-- delete `builddir/` (local, not tracked)
-
-Check: make test
-
-- [x] Add `builddir/` to `.gitignore` and delete the stale local tree, which
-  holds objects for a removed img2ascii feature.
-- [x] Move the `yams.log` target of `init_debug` from the process CWD to
-  `${XDG_STATE_HOME:-~/.local/state}/yams/`.
-- [x] Pick one canonical repository URL (README says the project moved to
-  GitHub) and fix the clone URL in `README.md` and the fallback screen URL in
-  `src/render_utils.c`, which still point to Codeberg.
-- [x] Commit the deletion of `tofix.md`, which the working tree already shows
-  as deleted.
-
-### fix(build): Build config drift
-
-Files:
-- edit `meson.build`
-- edit `flake.nix`
-- edit `Makefile`
-
-Check: make test
-
-- [x] Emit the version from `meson.build` as a `#define` so the binary knows
-  its version, and read that version in `flake.nix` instead of the hardcoded
-  1.0.0.
-- [x] Separate `-DNDEBUG` from the `logging` meson option, so disabling
-  logging no longer disables assertions. Review the `COMMON_FLAGS` copy in
-  the Makefile.
-- [x] Fix the Makefile quirks: `run` always depends on clean plus build, the
-  `test` target hides meson reconfigure errors with `2>/dev/null`, `install`
-  does `rm -rf build` unconditionally, and the `ps` target's `pgrep -n yams`
-  can match the installed release binary instead of the dev one.
-
 ## v1.2.0
 
 ### test: Cover the untested units
@@ -122,7 +54,7 @@ Check: make test
 - [ ] Cover load, save round trip, and clamping on import in
   `tests/test_config.c`.
 
-### feat(config): CLI flags and man page
+### fix(config): CLI flags and man page
 
 Files:
 - edit `src/main.c`
@@ -132,7 +64,7 @@ Files:
 
 Check: make test
 
-- [ ] Add `getopt_long` parsing in `main()`, which takes no arguments today:
+- [x] Add `getopt_long` parsing in `main()`, which takes no arguments today:
   `--help`, `--version`, `--player NAME`, `--art-mode MODE` (the 24 names in
   `art_modes`), `--interval N`, `--cache-dir PATH`, `--config PATH`, and
   `--log-file PATH`. Error to stderr with a nonzero exit on unknown flags.
@@ -141,6 +73,10 @@ Check: make test
 - [ ] Install the man page `yams.1` through `install_data` in `meson.build`
   and the Makefile install paths. Source its key section from the keymap
   table (see the docs feature in v1.3.0).
+
+Note: `--help` and `--version` landed early in v1.1.0 with minimal text
+(direct `argv` checks, `version.h`, unknown-option error). The remaining
+flags and the precedence rule above stay in scope for this feature.
 
 ## v1.3.0
 
