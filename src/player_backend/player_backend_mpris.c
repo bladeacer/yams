@@ -15,6 +15,13 @@ extern char **environ;
 
 static pid_t ctrl_pid = -1;
 
+/* Test injection point for execvp in mpris_spawn_stream. */
+static exec_hook_fn exec_hook = NULL;
+
+void mpris_set_exec_hook(exec_hook_fn hook) {
+  exec_hook = hook;
+}
+
 static void reap_ctrl(void) {
   if (ctrl_pid <= 0)
     return;
@@ -100,10 +107,38 @@ static int mpris_seek(const char *param) {
   return 0;
 }
 
-static pid_t mpris_spawn_stream(const char *fmt, int *out_fd) {
+pid_t mpris_spawn_stream(const char *fmt, int *out_fd) {
   int pipe_fds[2];
   if (out_fd && pipe(pipe_fds) == -1)
     return -1;
+
+  /* Test injection: when an exec hook is set, validate the args without
+   * actually forking. The hook returns 0 to indicate "spawn succeeded". */
+  if (exec_hook != NULL) {
+    const char *player = get_player_name();
+    char *exec_args[8];
+    int i = 0;
+    exec_args[i++] = "playerctl";
+    if (player[0]) {
+      exec_args[i++] = "--player";
+      exec_args[i++] = (char *)player;
+    }
+    exec_args[i++] = "metadata";
+    exec_args[i++] = "--follow";
+    exec_args[i++] = "--format";
+    exec_args[i++] = (char *)fmt;
+    exec_args[i] = NULL;
+
+    int rc = exec_hook(exec_args);
+    if (rc != 0)
+      return -1;
+
+    /* Simulate a successful child pid for the test. */
+    if (out_fd) {
+      *out_fd = -1;  /* no real pipe */
+    }
+    return 1;  /* fake pid */
+  }
 
   pid_t pid = fork();
   if (pid == 0) {

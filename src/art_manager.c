@@ -40,6 +40,23 @@ static const int retry_delays[] = {1000, 2000, 5000, 10000, 30000};
 
 bool art_refresh_requested = false;
 
+/* Injection point for testing: overrides get_ms() with a controlled value. */
+static long injected_clock = 0;
+
+void art_manager_set_clock_ms(long ms) {
+    injected_clock = ms;
+}
+
+long art_manager_get_clock_ms(void) {
+    if (injected_clock != 0)
+        return injected_clock;
+    return get_ms();
+}
+
+static long get_ms_injected(void) {
+    return art_manager_get_clock_ms();
+}
+
 long get_last_metadata_change_time(void) {
     return last_metadata_change_time;
 }
@@ -171,7 +188,7 @@ void update_and_render_art(const char* src, const char* sig, int w, int h, bool 
     if (!src)
         src = "";
 
-    long now = get_ms();
+    long now = get_ms_injected();
     bool path_changed = (strcmp(src, last_art_path) != 0) || (strcmp(sig, last_title_sig) != 0);
     bool should_retry = false;
 

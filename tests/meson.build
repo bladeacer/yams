@@ -74,3 +74,30 @@ test_ncurses = executable('test_ncurses',
 )
 
 test('ncurses layout responsiveness', test_ncurses)
+
+test_art_manager = executable('test_art_manager',
+  ['test_art_manager.c', '../src/art_manager.c', '../src/art.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/subprocess.c', '../lib/trim.c'],
+  dependencies: cache_deps,
+  include_directories: inc,
+  c_args: test_c_args,
+)
+
+test('art manager retry and debounce', test_art_manager)
+
+test_backend = executable('test_backend',
+  ['test_backend.c', '../src/player_backend/player_backend_mpris.c', '../src/subprocess.c', '../src/config.c'],
+  dependencies: test_deps,
+  include_directories: inc,
+  c_args: test_c_args,
+)
+
+test('backend arg construction and has_player parsing', test_backend)
+
+test_download = executable('test_download',
+  ['test_download.c', '../src/art.c', '../src/art_manager.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/subprocess.c', '../lib/trim.c'],
+  dependencies: cache_deps,
+  include_directories: inc,
+  c_args: test_c_args,
+)
+
+test('download_to_cache failure paths', test_download)

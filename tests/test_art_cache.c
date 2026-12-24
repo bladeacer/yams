@@ -6,12 +6,18 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/types.h>
+#include <ftw.h>
 #include <stdbool.h>
 #include <cmocka.h>
 #include "art.h"
 #include "art_manager.h"
 #include "metadata.h"
 #include "utils.h"
+
+/* ----------------------------------------------------------------------- */
+/* Helpers                                                               */
+/* ----------------------------------------------------------------------- */
 
 static char *make_temp_dir(void) {
     char *t = strdup("/tmp/yams_cache_test_XXXXXX");
@@ -53,6 +59,21 @@ static char *expected_cache_path(const char *base, const char *url) {
     return path;
 }
 
+/* nftw-based recursive remove (no shell out). */
+static int remove_tree(const char *path, const struct stat *sb,
+                       int tflag, struct FTW *ftwbuf) {
+    (void)sb; (void)ftwbuf;
+    if (tflag == FTW_D || tflag == FTW_DNR)
+        rmdir(path);
+    else
+        unlink(path);
+    return 0;
+}
+
+static void nftw_remove(const char *dir) {
+    nftw(dir, remove_tree, 64, FTW_DEPTH | FTW_CHDIR);
+}
+
 static int setup(void **state) {
     char *dir = make_temp_dir();
     if (!dir) return -1;
@@ -65,10 +86,7 @@ static int setup(void **state) {
 static int teardown(void **state) {
     char *dir = (char *)*state;
     if (!dir) return 0;
-    char *cmd;
-    asprintf(&cmd, "rm -rf '%s'", dir);
-    system(cmd);
-    free(cmd);
+    nftw_remove(dir);
     free(dir);
     return 0;
 }

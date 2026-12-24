@@ -60,3 +60,10 @@ void art_cache_bump(void);
 int art_cache_version(void);
 
 #endif
+
+/* Test-only: override download_to_path for failure-path testing.
+ * When set, the override is called instead of the real download. */
+extern bool (*download_to_path_override)(const char *url, const char *dest_path);
+
+/* Test-only: expose download_to_cache so tests can call it directly. */
+bool download_to_cache(const char *url, const char *cache_path);

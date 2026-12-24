@@ -14,4 +14,8 @@ long get_last_metadata_change_time(void);
 bool is_retry_pending(void);
 long get_art_retry_at(void);
 
+/* Test injection: override get_ms() for deterministic timing tests. */
+void art_manager_set_clock_ms(long ms);
+long art_manager_get_clock_ms(void);
+
 #endif

@@ -599,7 +599,15 @@ static int cache_version = 0;
 
 int art_cache_version(void) { return cache_version; }
 
-static bool download_to_path(const char *url, const char *dest_path) {
+/* Test injection: when download_to_path_override is non-NULL, the override
+ * is called instead of the real download. Tests can return true/false to
+ * simulate success or failure. */
+bool (*download_to_path_override)(const char *, const char *) = NULL; /* Test injection */
+extern bool (*download_to_path_override)(const char *, const char *);
+
+bool download_to_path(const char *url, const char *dest_path) {
+  if (download_to_path_override)
+    return download_to_path_override(url, dest_path);
   AVIOContext *io = NULL;
   if (avio_open(&io, url, AVIO_FLAG_READ) < 0)
     return false;
@@ -662,7 +670,7 @@ static bool download_to_path(const char *url, const char *dest_path) {
   return true;
 }
 
-static bool download_to_cache(const char *url, const char *cache_path) {
+bool download_to_cache(const char *url, const char *cache_path) {
   if (!download_to_path(url, cache_path))
     return false;
   cache_version++;
