@@ -1,5 +1,5 @@
 test_c_args = ['-D_DEFAULT_SOURCE', '-D_XOPEN_SOURCE=600', '-DNDEBUG']
-test_sources = ['../src/metadata.c', '../src/utils.c', '../src/config.c']
+test_sources = ['../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/config_file.c']
 test_deps = [cmocka_dep, chafa]
 
 test_metadata = executable('test_metadata',
@@ -46,7 +46,7 @@ test_art = executable('test_art',
 test('art trimming functions', test_art)
 
 cache_deps = [cmocka_dep, chafa, libavformat, libavcodec, libswscale, libavutil, m_dep]
-cache_sources = ['../src/art.c', '../src/art_manager.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/subprocess.c', '../lib/trim.c']
+cache_sources = ['../src/art.c', '../src/art_manager.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/config_file.c', '../src/subprocess.c', '../lib/trim.c']
 
 test_art_cache = executable('test_art_cache',
   ['test_art_cache.c'] + cache_sources,
@@ -76,7 +76,7 @@ test_ncurses = executable('test_ncurses',
 test('ncurses layout responsiveness', test_ncurses)
 
 test_art_manager = executable('test_art_manager',
-  ['test_art_manager.c', '../src/art_manager.c', '../src/art.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/subprocess.c', '../lib/trim.c'],
+  ['test_art_manager.c', '../src/art_manager.c', '../src/art.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/config_file.c', '../src/subprocess.c', '../lib/trim.c'],
   dependencies: cache_deps,
   include_directories: inc,
   c_args: test_c_args,
@@ -85,7 +85,7 @@ test_art_manager = executable('test_art_manager',
 test('art manager retry and debounce', test_art_manager)
 
 test_backend = executable('test_backend',
-  ['test_backend.c', '../src/player_backend/player_backend_mpris.c', '../src/subprocess.c', '../src/config.c'],
+  ['test_backend.c', '../src/player_backend/player_backend_mpris.c', '../src/subprocess.c', '../src/config.c', '../src/config_file.c', '../src/utils.c'],
   dependencies: test_deps,
   include_directories: inc,
   c_args: test_c_args,
@@ -94,7 +94,7 @@ test_backend = executable('test_backend',
 test('backend arg construction and has_player parsing', test_backend)
 
 test_download = executable('test_download',
-  ['test_download.c', '../src/art.c', '../src/art_manager.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/subprocess.c', '../lib/trim.c'],
+  ['test_download.c', '../src/art.c', '../src/art_manager.c', '../src/metadata.c', '../src/utils.c', '../src/config.c', '../src/config_file.c', '../src/subprocess.c', '../lib/trim.c'],
   dependencies: cache_deps,
   include_directories: inc,
   c_args: test_c_args,

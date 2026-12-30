@@ -9,10 +9,21 @@
 
 extern FILE *log_file;
 
+/* Override the log file path (CLI --log-file). */
+static char log_path_override[4096] = {0};
+static void debug_set_log_path(const char *path) {
+    if (path && path[0])
+        snprintf(log_path_override, sizeof(log_path_override), "%s", path);
+}
+
 /* Log target lives under ${XDG_STATE_HOME:-~/.local/state}/yams/ so running
- * from any CWD keeps one log file. */
+ * from any CWD keeps one log file, unless --log-file overrode it. */
 #define YAMS_LOG_PATH_INIT                                                     \
     do {                                                                       \
+        if (log_path_override[0]) {                                            \
+            log_file = fopen(log_path_override, "a");                          \
+            break;                                                             \
+        }                                                                      \
         const char *state_home = getenv("XDG_STATE_HOME");                     \
         char dir[400];                                                         \
         if (state_home && state_home[0])                                       \

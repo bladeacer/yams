@@ -525,7 +525,19 @@ static void render_pixel_to_gs(uint8_t *pixels, int img_w, int img_h,
   chafa_canvas_config_unref(config);
 }
 
+static char cache_dir_override[4096] = {0};
+
+void art_cache_set_dir(const char *path) {
+  if (!path || !path[0]) {
+    cache_dir_override[0] = '\0';
+    return;
+  }
+  snprintf(cache_dir_override, sizeof(cache_dir_override), "%s", path);
+}
+
 static char *get_cache_dir(void) {
+  if (cache_dir_override[0])
+    return strdup(cache_dir_override);
   const char *cache_base = getenv("XDG_CACHE_HOME");
   if (cache_base) {
     char *dir = NULL;

@@ -10,6 +10,7 @@
 #include "version.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <getopt.h>
 #include <libavutil/log.h>
 #include <locale.h>
 #include <ncurses.h>
@@ -748,30 +749,145 @@ static void maintain_subprocesses(long now) {
   }
 }
 
-int main(int argc, char *argv[]) {
-  for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--version") == 0) {
-      printf("yams v%s\n", YAMS_VERSION);
-      return 0;
-    }
-    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+/* Pending CLI flag values; applied after the config file so the flags win. */
+struct cli_opts {
+  const char *config_path;
+  const char *log_path;
+  const char *player;
+  int art_mode; /* -1 when unset */
+  int interval; /* -1 when unset */
+  const char *cache_dir;
+};
+
+/* Resolve an art mode name to its id, or -1 when unknown. */
+static int art_mode_from_name(const char *name) {
+  for (int i = 0; i < ART_MODE_COUNT; i++)
+    if (strcmp(art_modes[i].name, name) == 0)
+      return art_modes[i].id;
+  return -1;
+}
+
+static int parse_interval(const char *arg) {
+  if (!arg[0] || strspn(arg, "0123456789") != strlen(arg))
+    return -1;
+  return atoi(arg);
+}
+
+static int parse_cli(int argc, char *argv[], struct cli_opts *opts,
+                     bool *exit_ok) {
+  static const struct option long_options[] = {
+      {"help", no_argument, NULL, 'h'},
+      {"version", no_argument, NULL, 'V'},
+      {"player", required_argument, NULL, 'p'},
+      {"art-mode", required_argument, NULL, 'a'},
+      {"interval", required_argument, NULL, 'i'},
+      {"cache-dir", required_argument, NULL, 'C'},
+      {"config", required_argument, NULL, 'f'},
+      {"log-file", required_argument, NULL, 'L'},
+      {NULL, 0, NULL, 0},
+  };
+  opterr = 0;
+  optind = 1;
+  int opt;
+  while ((opt = getopt_long(argc, argv, "hVp:a:i:C:f:L:", long_options,
+                            NULL)) != -1) {
+    switch (opt) {
+    case 'h':
       printf("yams v%s - yet another media screensaver\n\n", YAMS_VERSION);
       printf("Usage: yams [OPTION]\n\n");
-      printf("  -h, --help       Show this help and exit\n");
-      printf("      --version    Show version information and exit\n");
+      printf("  -h, --help            Show this help and exit\n");
+      printf("      --version         Show version information and exit\n");
+      printf("  -p, --player NAME     Initial MPRIS player name\n");
+      printf("  -a, --art-mode MODE   Art rendering mode (see the art selector)\n");
+      printf("  -i, --interval N      Seek interval in seconds (1 to 60)\n");
+      printf("  -C, --cache-dir PATH  Art cache directory\n");
+      printf("  -f, --config PATH     Config file path\n");
+      printf("  -L, --log-file PATH   Log file path\n");
+      *exit_ok = true;
       return 0;
+    case 'V':
+      printf("yams v%s\n", YAMS_VERSION);
+      *exit_ok = true;
+      return 0;
+    case 'p':
+      opts->player = optarg;
+      break;
+    case 'a': {
+      int mode = art_mode_from_name(optarg);
+      if (mode < 0) {
+        fprintf(stderr, "yams: unknown art mode: %s\n", optarg);
+        return 1;
+      }
+      opts->art_mode = mode;
+      break;
     }
-    fprintf(stderr, "yams: unknown option: %s\n", argv[i]);
+    case 'i': {
+      int n = parse_interval(optarg);
+      if (n < 0) {
+        fprintf(stderr, "yams: --interval expects a number: %s\n", optarg);
+        return 1;
+      }
+      opts->interval = n;
+      break;
+    }
+    case 'C':
+      opts->cache_dir = optarg;
+      break;
+    case 'f':
+      opts->config_path = optarg;
+      break;
+    case 'L':
+      opts->log_path = optarg;
+      break;
+    case '?':
+      fprintf(stderr, "yams: unknown option: %s\n", argv[optind - 1]);
+      fprintf(stderr, "Try 'yams --help' for more information.\n");
+      return 1;
+    default:
+      break;
+    }
+  }
+  if (optind < argc) {
+    fprintf(stderr, "yams: unknown option: %s\n", argv[optind]);
     fprintf(stderr, "Try 'yams --help' for more information.\n");
     return 1;
   }
+  return 0;
+}
+
+int main(int argc, char *argv[]) {
+  struct cli_opts opts = {0};
+  opts.art_mode = -1;
+  opts.interval = -1;
+  bool exit_ok = false;
+  int parse_rc = parse_cli(argc, argv, &opts, &exit_ok);
+  if (parse_rc != 0)
+    return parse_rc;
+  if (exit_ok)
+    return 0;
+
   av_log_set_level(AV_LOG_QUIET);
   setlocale(LC_ALL, "");
+  if (opts.log_path)
+    debug_set_log_path(opts.log_path);
   if (getenv("YAMS_EXIT_IMMEDIATELY")) {
     init_ui();
     cleanup_ui();
     return 0;
   }
+  /* Precedence: defaults, then config file, then CLI flags. */
+  if (opts.config_path)
+    config_file_set_path(opts.config_path);
+  config_file_load();
+  config_file_set_autosave(true);
+  if (opts.player)
+    set_player_name(opts.player);
+  if (opts.art_mode >= 0)
+    set_art_mode(opts.art_mode);
+  if (opts.interval >= 0)
+    set_seek_interval(opts.interval);
+  if (opts.cache_dir)
+    art_cache_set_dir(opts.cache_dir);
   init_debug();
   install_signal_handlers();
 

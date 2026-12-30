@@ -56,6 +56,7 @@ sources = [
   'src/render_utils.c',
   'src/selector_layout.c',
   'src/config.c',
+  'src/config_file.c',
   'src/stream.c',
   'src/subprocess.c',
   'src/player_backend/player_backend.c',
@@ -71,6 +72,12 @@ executable('yams',
   dependencies : [ncursesw, panelw, m_dep, libavformat, libavcodec, libswscale, libavutil, chafa],
   include_directories : inc,
   install : true
+)
+
+install_data(
+  'docs/yams.1',
+  install_dir : get_option('mandir') / 'man1',
+  install_tag : 'doc',
 )
 
 if get_option('tests')

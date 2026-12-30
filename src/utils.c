@@ -76,6 +76,7 @@ void set_seek_interval(int seconds) {
     if (seconds < 1) seconds = 1;
     if (seconds > 60) seconds = 60;
     seek_interval = seconds;
+    config_file_request_save();
 }
 
 static int art_mode = 0;
@@ -88,4 +89,5 @@ void set_art_mode(int mode) {
     if (mode < 0) mode = 0;
     if (mode >= ART_MODE_COUNT) mode = ART_MODE_COUNT - 1;
     art_mode = mode;
+    config_file_request_save();
 }

@@ -55,6 +55,10 @@ char *get_cache_info(void);
 char *clear_art_cache(void);
 void art_cache_bump(void);
 
+/* Override the art cache directory (CLI --cache-dir). Pass NULL to restore
+ * the XDG default. The override applies to new lookups. */
+void art_cache_set_dir(const char *path);
+
 /* Monotonically increasing counter, bumped whenever cache contents change.
  * The UI uses it to know when the cache size label needs refreshing. */
 int art_cache_version(void);

@@ -36,6 +36,7 @@ void set_art_debounce(int ms) {
     if (ms < 0) ms = 0;
     if (ms > 5000) ms = 5000;
     art_debounce_ms = ms;
+    config_file_request_save();
 }
 
 int get_art_debounce(void) {
@@ -45,9 +46,11 @@ int get_art_debounce(void) {
 static char selected_player[64] = {0};
 
 void set_player_name(const char *name) {
-    if (!name) { selected_player[0] = '\0'; return; }
+    if (!name) { selected_player[0] = '\0'; } else {
     strncpy(selected_player, name, sizeof(selected_player) - 1);
     selected_player[sizeof(selected_player) - 1] = '\0';
+    }
+    config_file_request_save();
 }
 
 const char *get_player_name(void) {
