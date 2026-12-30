@@ -1,0 +1,106 @@
+.TH YAMS 1 "2026-12-30" "yams 1.0.0" "User Commands"
+.SH NAME
+yams \- yet another media screensaver
+.SH SYNOPSIS
+.B yams
+.RI [ OPTION ]
+.SH DESCRIPTION
+yams is a terminal media screensaver. It renders album art with chafa and
+follows the running MPRIS player through playerctl.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show help and exit.
+.TP
+.B \-\-version
+Show version information and exit.
+.TP
+.BR \-p ", " \-\-player " " \fINAME\fR
+Initial MPRIS player name.
+.TP
+.BR \-a ", " \-\-art\-mode " " \fIMODE\fR
+Art rendering mode. One of: ascii, braille, block, dot, border, diagonal,
+half, quad, sextant, technical, geometric, latin, digit, alpha, stipple,
+solid, inverted, narrow, wide, ambiguous, legacy, extra, all, sixel, kitty.
+.TP
+.BR \-i ", " \-\-interval " " \fIN\fR
+Seek interval in seconds (1 to 60).
+.TP
+.BR \-C ", " \-\-cache\-dir " " \fIPATH\fR
+Art cache directory.
+.TP
+.BR \-f ", " \-\-config " " \fIPATH\fR
+Config file path. Defaults to
+.IR ${XDG_CONFIG_HOME:-~/.config}/yams/config .
+.TP
+.BR \-L ", " \-\-log\-file " " \fIPATH\fR
+Log file path. Defaults to
+.IR ${XDG_STATE_HOME:-~/.local/state}/yams/yams.log .
+.SH CONFIG FILE
+The config file uses plain
+.I key = value
+lines. Blank lines and lines starting with
+.B #
+are ignored, and unknown keys are dropped. Recognised keys:
+.TP
+.B art_mode
+Art rendering mode, by name (see
+.B \-\-art\-mode
+for the list).
+.TP
+.B seek_interval
+Seek interval in seconds (1 to 60).
+.TP
+.B art_debounce
+Art update debounce in milliseconds (0 to 5000, default 200).
+.TP
+.B player
+Preferred MPRIS player name, up to 64 characters. Empty for auto.
+.P
+Values are clamped to the ranges above on import. Preferences are written
+back atomically when changed at runtime. Command line flags override config
+file values, and config file values override built-in defaults.
+.SH KEYS
+.TP
+.B q
+Quit.
+.TP
+.B Space
+Play/pause.
+.TP
+.BR h " / " l
+Previous/next track.
+.TP
+.BR j " / " k
+Seek backward/forward by the seek interval.
+.TP
+.B + " / " \-
+Increase/decrease the seek interval.
+.TP
+.B s
+Set the seek interval by number.
+.TP
+.B a
+Art mode selector.
+.TP
+.B p
+Player selector.
+.TP
+.B r
+Refresh artwork.
+.TP
+.B c
+Clear the art cache.
+.TP
+.B ?
+Toggle the help overlay.
+.SH FILES
+.TP
+.I ${XDG_CONFIG_HOME:-~/.config}/yams/config
+Default configuration file.
+.TP
+.I ${XDG_CACHE_HOME:-~/.cache}/yams/art/
+Default art cache directory.
+.TP
+.I ${XDG_STATE_HOME:-~/.local/state}/yams/yams.log
+Default log file.
