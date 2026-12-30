@@ -167,6 +167,9 @@ install-dynamic: ## Build dynamically-linked release binary and install to syste
 	@ninja -C build
 	@echo "$(GREEN)Installing to system...$(RESET)"
 	@sudo ninja -C build install
+	@if [ -d "$(DESTDIR)$(PREFIX)/share/man/man1" ] || install -d "$(DESTDIR)$(PREFIX)/share/man/man1"; then \
+		install -m 644 docs/yams.1 "$(DESTDIR)$(PREFIX)/share/man/man1/yams.1"; \
+	fi
 uninstall: ## Remove yams from the system (via meson/ninja manifest)
 	@if [ -d "build" ]; then \
 		sudo ninja -C build uninstall; \
@@ -174,3 +177,4 @@ uninstall: ## Remove yams from the system (via meson/ninja manifest)
 		sudo rm -f /usr/local/bin/yams; \
 		echo "Warning: no build directory found; removed binary only."; \
 	fi
+	@sudo rm -f "$(DESTDIR)$(PREFIX)/share/man/man1/yams.1"

@@ -42,16 +42,16 @@ Files:
 
 Check: make test
 
-- [ ] Read `${XDG_CONFIG_HOME:-~/.config}/yams/config` in plain `key = value`
+- [x] Read `${XDG_CONFIG_HOME:-~/.config}/yams/config` in plain `key = value`
   form with keys `art_mode`, `seek_interval`, `art_debounce`, and `player`.
   Ignore unknown keys with a debug log.
-- [ ] Clamp imported values to the existing ranges: art mode 0 to
+- [x] Clamp imported values to the existing ranges: art mode 0 to
   `ART_MODE_COUNT - 1`, seek interval 1 to 60, debounce 0 to 5000 with
   default 200, player name 64 characters.
-- [ ] Write the file atomically (temp file plus rename) on preference change,
+- [x] Write the file atomically (temp file plus rename) on preference change,
   debounced so selector churn does not thrash disk. Keep runtime-only state
   (status messages, retry timers) out of the file.
-- [ ] Cover load, save round trip, and clamping on import in
+- [x] Cover load, save round trip, and clamping on import in
   `tests/test_config.c`.
 
 ### fix(config): CLI flags and man page
@@ -68,11 +68,12 @@ Check: make test
   `--help`, `--version`, `--player NAME`, `--art-mode MODE` (the 24 names in
   `art_modes`), `--interval N`, `--cache-dir PATH`, `--config PATH`, and
   `--log-file PATH`. Error to stderr with a nonzero exit on unknown flags.
-- [ ] Order precedence: CLI flags override config file values, and config
+- [x] Order precedence: CLI flags override config file values, and config
   file values override defaults.
-- [ ] Install the man page `yams.1` through `install_data` in `meson.build`
+- [x] Install the man page `yams.1` through `install_data` in `meson.build`
   and the Makefile install paths. Source its key section from the keymap
-  table (see the docs feature in v1.3.0).
+  table (see the docs feature in v1.3.0). The key section is written
+  manually for now; the keymap-table sourcing waits for the v1.3.0 table.
 
 Note: `--help` and `--version` landed early in v1.1.0 with minimal text
 (direct `argv` checks, `version.h`, unknown-option error). The remaining
